@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartCheck IA — Validation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: #030B18;
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    /* Ambient background blobs */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -180px; left: -180px;
+      width: 520px; height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(24,95,165,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -180px; right: -180px;
+      width: 520px; height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15,110,86,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Card ── */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 450px;
+      background: linear-gradient(160deg, #0d1f38 0%, #071426 100%);
+      border: 1px solid rgba(55,138,221,0.15);
+      border-radius: 28px;
+      padding: 36px 30px 30px;
+      box-shadow:
+        0 0 0 1px rgba(55,138,221,0.06),
+        0 40px 80px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(133,183,235,0.08);
+      animation: rise 0.6s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 26px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15,110,86,0.18);
+      border: 1px solid rgba(29,158,117,0.28);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #9FE1CB;
+      margin-bottom: 14px;
+    }
+
+    .pill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #1D9E75;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, #85B7EB, #9FE1CB);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      margin-top: 7px;
+      font-size: 13px;
+      font-weight: 300;
+      color: #5F8BAA;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Video ── */
+    .video-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #040E1C;
+      border: 1px solid rgba(55,138,221,0.18);
+      aspect-ratio: 4/3;
+      margin-bottom: 0;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 17px;
+    }
+
+    canvas { display: none; }
+
+    /* Corner HUD brackets */
+    .hud { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+
+    .hud::before, .hud::after,
+    .hud span::before, .hud span::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+    }
+    .hud::before {
+      top: 10px; left: 10px;
+      border-top: 2px solid #1D9E75;
+      border-left: 2px solid #1D9E75;
+      border-radius: 4px 0 0 0;
+    }
+    .hud::after {
+      top: 10px; right: 10px;
+      border-top: 2px solid #1D9E75;
+      border-right: 2px solid #1D9E75;
+      border-radius: 0 4px 0 0;
+    }
+    .hud span::before {
+      bottom: 10px; left: 10px;
+      border-bottom: 2px solid #1D9E75;
+      border-left: 2px solid #1D9E75;
+      border-radius: 0 0 0 4px;
+    }
+    .hud span::after {
+      bottom: 10px; right: 10px;
+      border-bottom: 2px solid #1D9E75;
+      border-right: 2px solid #1D9E75;
+      border-radius: 0 0 4px 0;
+    }
+
+    /* Scan line */
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0; top: 10px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #1D9E75 40%, #85B7EB 60%, transparent 100%);
+      z-index: 3;
+      opacity: 0.7;
+      animation: scanMove 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scanMove {
+      0%   { top: 10px; opacity: 0.7; }
+      100% { top: calc(100% - 12px); opacity: 0.3; }
+    }
+
+    /* ── Loader ── */
+    .loader {
+      margin: 14px auto 0;
+      border: 3px solid rgba(55,138,221,0.12);
+      border-top: 3px solid #378ADD;
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      animation: spin 0.9s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ── Button ── */
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #185FA5 0%, #0F6E56 100%);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 28px rgba(24,95,165,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 36px rgba(24,95,165,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:disabled {
+      background: rgba(55,138,221,0.08);
+      border: 1px solid rgba(55,138,221,0.1);
+      color: #2e4a62;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ── Status ── */
+    #status {
+      margin-top: 16px;
+      min-height: 42px;
+      font-size: 14px;
+      font-weight: 400;
+      color: #7BAAC4;
+      line-height: 1.55;
+      padding: 12px 14px;
+      background: rgba(4,14,28,0.5);
+      border: 1px solid rgba(55,138,221,0.1);
+      border-radius: 12px;
+      text-align: left;
+      transition: color 0.3s;
+    }
+
+    /* ── Footer strip ── */
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #1D3A52;
+    }
+
+    .footer span { color: #1D3A52; }
+    .footer-sep { width: 3px; height: 3px; border-radius: 50%; background: #1D3A52; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="pill"><div class="pill-dot"></div>System Online</div>
+    <h1>SmartCheck <em>IA</em></h1>
+    <p class="tagline">Biométrique · GPS · Chiffré · Temps réel</p>
+  </div>
+
+  <div class="video-wrap">
+    <div class="hud"><span></span></div>
+    <div class="scan-line"></div>
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+  </div>
+
+  <div class="loader" id="loader"></div>
+
+  <button id="captureBtn" onclick="capturePhoto()" disabled>
+    Capture &amp; Verify
+  </button>
+
+  <div id="status">Initialisation des systèmes...</div>
+
+  <div class="footer">
+    <span>Sécurisé de bout en bout</span>
+    <div class="footer-sep"></div>
+    <span>Vision IA</span>
+    <div class="footer-sep"></div>
+    <span>Conforme RGPD</span>
+  </div>
+
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const status = document.getElementById("status");
+const loader = document.getElementById("loader");
+const captureBtn = document.getElementById("captureBtn");
+
+// Variables de stockage global pour le GPS obtenu au chargement
+let etudiantLatitude = null;
+let etudiantLongitude = null;
+let timeoutInactivite;
+
+// ==========================================
+// INITIALISATION : GPS D'ABORD PUIS CAMÉRA
+// ==========================================
+async function initialiserApplication() {
+    try {
+        status.innerHTML = "Demande d'accès GPS en cours... 📍";
+
+        if (!navigator.geolocation) {
+            throw new Error("Le GPS n'est pas supporté par ce téléphone.");
+        }
+
+        // Déclenchement forcé du GPS au chargement
+        navigator.geolocation.getCurrentPosition(
+            async function(position) {
+                // Succès GPS : On mémorise les coordonnées globales
+                etudiantLatitude = position.coords.latitude;
+                etudiantLongitude = position.coords.longitude;
+                
+                status.innerHTML = "Localisation obtenue ✅ Demande d'accès caméra...";
+
+                try {
+                    // Lancement de la caméra
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: "user" },
+                        audio: false
+                    });
+
+                    video.srcObject = stream;
+                    status.style.color = "#7BAAC4";
+                    status.innerHTML = "Système Prêt ✅ Prêt pour vérification.";
+                    captureBtn.disabled = false;
+
+                    // Lancement du chrono d'inactivité (1 minute)
+                    lancerChronoInactivite();
+
+                } catch (camError) {
+                    console.error(camError);
+                    status.style.color = "#f87171";
+                    status.innerHTML = "Accès Caméra Refusé ❌<br>Veuillez autoriser l'appareil photo.";
+                }
+            },
+            function(gpsError) {
+                console.error(gpsError);
+                status.style.color = "#f87171";
+                if (gpsError.code === 1) {
+                    status.innerHTML = "Accès GPS Refusé ❌<br>Vous devez impérativement autoriser la localisation dans vos paramètres système pour valider votre présence.";
+                } else {
+                    status.innerHTML = "Signal GPS instable ❌<br>Impossible de récupérer votre position.";
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+
+    } catch (globalError) {
+        status.style.color = "#f87171";
+        status.innerHTML = globalError.message + " ❌";
+    }
+}
+
+// ==========================================
+// CAPTURE DE LA PHOTO ET ENVOI IMMEDIAT
+// ==========================================
+async function capturePhoto() {
+    // Désactivation du compte à rebours
+    annulerChronoInactivite();
+    
+    loader.style.display = "block";
+    status.style.color = "#cbd5e1";
+    status.innerHTML = "Traitement optique du visage en cours... ⏳";
+    captureBtn.disabled = true;
+
+    // Récupération du jeton temporel dans l'URL du QR code
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrTimeParam = urlParams.get('t');
+
+    // Sécurité : On s'assure que le GPS a bien été intercepté au démarrage
+    if (etudiantLatitude === null || etudiantLongitude === null) {
+        loader.style.display = "none";
+        status.style.color = "#f87171";
+        status.innerHTML = "Données GPS manquantes. Veuillez recharger la page ❌";
+        captureBtn.disabled = false;
+        return;
+    }
+
+    try {
+        // Capture instantanée de l'image
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL("image/png");
+
+        status.innerHTML = "Analyse et envoi sécurisé au serveur IA... 🚀";
+
+        // Transmission directe à Flask
+        const response = await fetch("/upload", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                image: imageData,
+                lat: etudiantLatitude,
+                lng: etudiantLongitude,
+                qr_time: qrTimeParam  
+            })
+        });
+
+        const result = await response.json();
+        loader.style.display = "none";
+
+        if (response.ok) {
+            status.style.color = "#4ade80"; // Vert Succès
+            status.innerHTML = result.message + "<br><br>Fermeture sécurisée de la session... ⏳";
+            video.style.display = "none";
+            captureBtn.style.display = "none";
+            setTimeout(() => { window.location.replace("about:blank"); }, 5000);
+        } else {
+            status.style.color = "#f87171"; // Rouge Échec (Doublon, Intrus, Hors zone)
+            status.innerHTML = result.message;
+            captureBtn.disabled = false;
+        }
+
+    } catch (err) {
+        console.error(err);
+        loader.style.display = "none";
+        status.style.color = "#f87171";
+        status.innerHTML = "Erreur réseau avec le serveur central ❌";
+        captureBtn.disabled = false;
+    }
+}
+
+// ==========================================
+// SECURITE TIMING : INACTIVITE 1 MINUTE
+// ==========================================
+function lancerChronoInactivite() {
+    // Expire après 1 minute (60000ms)
+    timeoutInactivite = setTimeout(() => {
+        status.style.color = "#f87171"; 
+        status.innerHTML = "Temps écoulé (1 min) ! Session de vérification expirée. ⏳❌";
+        
+        video.style.display = "none";
+        captureBtn.style.display = "none";
+        
+        setTimeout(() => {
+            window.location.replace("about:blank");
+        }, 3000); 
+        
+    }, 60000); 
+}
+
+function annulerChronoInactivite() {
+    clearTimeout(timeoutInactivite);
+}
+
+// Lancement automatique au chargement initial
+initialiserApplication();
+</script>
+
+</body>
+</html>

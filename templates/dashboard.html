@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AutoCheck IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #030B18;
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+            padding: 48px 20px;
+            min-height: 100vh;
+        }
+
+        /* Ambient blobs */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px; left: -200px;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24,95,165,0.14) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -200px; right: -200px;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(15,110,86,0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Wrapper ── */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            background: linear-gradient(160deg, #0d1f38 0%, #071426 100%);
+            border: 1px solid rgba(55,138,221,0.15);
+            border-radius: 28px;
+            padding: 40px 36px 36px;
+            box-shadow:
+                0 0 0 1px rgba(55,138,221,0.06),
+                0 40px 80px rgba(0,0,0,0.7),
+                inset 0 1px 0 rgba(133,183,235,0.07);
+            animation: rise 0.6s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(15,110,86,0.18);
+            border: 1px solid rgba(29,158,117,0.28);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: #9FE1CB;
+            margin-bottom: 14px;
+        }
+
+        .pill-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #1D9E75;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        h1 em {
+            font-style: normal;
+            background: linear-gradient(90deg, #85B7EB, #9FE1CB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        p {
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 300;
+            color: #5F8BAA;
+            letter-spacing: 0.01em;
+        }
+
+        /* ── Table wrapper ── */
+        .table-wrap {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(55,138,221,0.12);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+        }
+
+        /* ── Table head ── */
+        thead tr {
+            background: linear-gradient(90deg, rgba(24,95,165,0.5) 0%, rgba(15,110,86,0.4) 100%);
+            border-bottom: 1px solid rgba(55,138,221,0.2);
+        }
+
+        th {
+            padding: 16px 18px;
+            text-align: left;
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #85B7EB;
+            background: transparent;
+        }
+
+        /* ── Table body ── */
+        tbody tr {
+            border-bottom: 1px solid rgba(55,138,221,0.07);
+            transition: background 0.2s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+
+        tbody tr:hover { background: rgba(55,138,221,0.06); }
+
+        td {
+            padding: 16px 18px;
+            font-size: 14px;
+            color: #7BAAC4;
+            vertical-align: middle;
+        }
+
+        td strong {
+            font-weight: 500;
+            color: #C8DDF0;
+            font-size: 14px;
+        }
+
+        /* ── Badge ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(15,110,86,0.2);
+            border: 1px solid rgba(29,158,117,0.35);
+            color: #9FE1CB;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-weight: 500;
+            font-size: 12px;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        /* ── Empty state ── */
+        .empty-message {
+            text-align: center;
+            padding: 48px 30px;
+            color: #1D3A52;
+            font-style: italic;
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        /* ── Footer strip ── */
+        .footer {
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #1D3A52;
+        }
+
+        .footer-sep { width: 3px; height: 3px; border-radius: 50%; background: #1D3A52; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="pill"><div class="pill-dot"></div>Live Results</div>
+        <h1>🎓 Dashboard <em>Professeur</em></h1>
+        <p>Liste des présences validées par l'Intelligence Artificielle</p>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom &amp; Prénom</th>
+                    <th>Heure de Validation</th>
+                    <th>Adresse IP</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in presences %}
+                <tr>
+                    <td><strong>{{ ligne.student_id | replace('_', ' ') }}</strong></td>
+                    <td>{{ ligne.timestamp }}</td>
+                    <td>{{ ligne.ip_address }}</td>
+                    <td><span class="badge">Présent ✅</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-message">Aucune présence enregistrée pour le moment.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <span>AutoCheck IA</span>
+        <div class="footer-sep"></div>
+        <span>Données chiffrées</span>
+        <div class="footer-sep"></div>
+        <span>Temps réel</span>
+    </div>
+
+</div>
+
+</body>
+</html>
