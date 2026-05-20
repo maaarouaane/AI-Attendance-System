@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
 captures/
+dataset_visages/
 attendance.csv
 .DS_Store
